@@ -12,6 +12,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![Cloudflare](https://img.shields.io/badge/Storage-Cloudflare%20R2-F38020?logo=cloudflare&logoColor=white)
+![xUnit](https://img.shields.io/badge/Tests-xUnit%20(198%20passing)-512BD4)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 </div>
@@ -50,10 +51,11 @@ What it handles:
 - 🗺️ **Dynamic XML sitemaps** generated straight from the database (SEO-ready, paginated at 45,000 URLs per file)
 - 🔄 **Automatic migrations and seed**: the database is created, migrated, and seeded with an admin user on startup
 - 🐳 **Docker ready**: `Dockerfile` + `docker-compose` bring up the API, SQL Server, and Redis with one command
+- ✅ **Automated test suite**: 198 unit and integration tests powered by xUnit, Moq, `WebApplicationFactory`, and in-memory SQLite
 
 ## 🏗️ Architecture
 
-The solution has **5 projects**, following a Clean Architecture style where dependencies point inward.
+The solution has **5 core projects** following a Clean Architecture style where dependencies point inward, plus **1 automated test project** (`DownloadTestUnit`).
 
 ```
 DownloadApi (solution)
@@ -80,10 +82,14 @@ DownloadApi (solution)
 ├── Download.CrossCutting      → Dependency injection
 │   └── IoC/                   DependencyInjectionAPI, DependencyInjectionAPIServices
 │
-└── DownloadApi                → ASP.NET Core Web API (entry point)
-    ├── Controllers/           REST controllers
-    ├── appsettings.json
-    └── Program.cs             Startup, pipeline, sitemap endpoints, migrate + seed
+├── DownloadApi                → ASP.NET Core Web API (entry point)
+│   ├── Controllers/           REST controllers
+│   ├── appsettings.json
+│   └── Program.cs             Startup, pipeline, sitemap endpoints, migrate + seed
+│
+└── DownloadTestUnit           → Unit & integration test suite (xUnit)
+    ├── *ControllerTests.cs    11 unit test suites covering all REST controllers
+    └── ProgramEndpointsTests.cs  Integration tests (WebApplicationFactory + in-memory SQLite)
 ```
 
 ### Request flow
@@ -121,8 +127,11 @@ Client ──▶ Controller ──▶ Redis cache ──hit──▶ cached JSON
 | Authentication  | ASP.NET Core Identity + JWT Bearer               |
 | Caching         | `IDistributedCache` (Redis 7)                    |
 | File storage    | Cloudflare R2 (S3-compatible, AWS SDK for .NET)  |
-| Mapping         | DTO mapping profile (`DomainToDTOProfile`)       |
+| Mapping         | AutoMapper (`DomainToDTOProfile`)                |
+| Resilience      | Polly (`8.9.1`)                                  |
 | Documentation   | Swagger / OpenAPI (Swashbuckle)                  |
+| Testing         | xUnit (`2.9.3`), Moq (`4.20.72`), `Microsoft.AspNetCore.Mvc.Testing` (`11.0.0`), `Microsoft.EntityFrameworkCore.Sqlite` (`11.0.0`) |
+| Coverage        | Coverlet (`coverlet.collector` `6.0.4`)          |
 | Containers      | Docker + Docker Compose                          |
 
 ## 🚀 Getting Started
@@ -610,10 +619,41 @@ curl -X DELETE http://localhost:7023/api/GameModelControllers/42 \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+## ✅ Testing
+
+The repository includes the **`DownloadTestUnit`** project (`.NET 11` / `net11.0`) with **198 passing tests** across **12 test files**, covering both controller behavior and end-to-end HTTP endpoints.
+
+### Test Stack (`DownloadTestUnit.csproj`)
+
+| Package | Version | Purpose |
+| --- | --- | --- |
+| `xunit` | `2.9.3` | Test framework |
+| `xunit.runner.visualstudio` | `3.1.4` | Visual Studio & `dotnet test` adapter |
+| `Microsoft.NET.Test.Sdk` | `17.14.1` | .NET test platform SDK |
+| `Moq` | `4.20.72` | Mocking services, repositories, and Identity managers |
+| `Microsoft.AspNetCore.Mvc.Testing` | `11.0.0` | `WebApplicationFactory` host for integration tests |
+| `Microsoft.EntityFrameworkCore.Sqlite` | `11.0.0` | In-memory SQLite (`DataSource=:memory:`) database provider |
+| `coverlet.collector` | `6.0.4` | Code coverage collector |
+
+### What Is Covered
+
+- **Controller unit tests (11 files)**: `AccountControllerTests.cs`, `EmulatorControllerTests.cs`, `ExternalLinkControllersTests.cs`, `GameCategoryControllersTests.cs`, `GameModelControllersTests.cs`, `GameTagsControllersTests.cs`, `MagazineControllerTests.cs`, `PlataformModelsControllerTests.cs`, `PostsControllerTests.cs`, `PublicityControllersTests.cs`, and `StorageControllerTests.cs`.
+- **Integration / endpoint tests (1 file)**: `ProgramEndpointsTests.cs` boots the API in-process with `WebApplicationFactory<AccountController>` and an in-memory SQLite database (`SqliteConnection("DataSource=:memory:")`) to verify startup wiring, routing, migrations/seeding behavior, and HTTP endpoints.
+
+### Running the Tests
+
+```bash
+# Run all 198 unit and integration tests
+dotnet test DownloadTestUnit/DownloadTestUnit.csproj
+
+# Run with code coverage collection (Coverlet)
+dotnet test DownloadTestUnit/DownloadTestUnit.csproj --collect:"XPlat Code Coverage"
+```
+
 ## 🗺️ Roadmap
 
 - [ ] Apply the 5 GB limit only to the upload endpoints (`[RequestSizeLimit]`) instead of lifting the limit globally
-- [ ] Add automated tests (unit with xUnit + integration with `WebApplicationFactory`)
+- [x] Add automated tests (unit with xUnit + integration with `WebApplicationFactory`)
 - [ ] Add a CI pipeline (build, test, `docker compose` smoke test)
 - [ ] Move pagination and filtering from in-memory LINQ to the database queries
 - [ ] Move hard-coded sitemap domains and the seed user to configuration
