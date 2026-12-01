@@ -1,0 +1,7 @@
+{
+  "Download.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\PROJETOS GIT CURRICULO\\Api games\\DownloadApi\\Download.Application",
+  "Download.CrossCutting, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\PROJETOS GIT CURRICULO\\Api games\\DownloadApi\\Download.CrossCutting",
+  "Download.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\PROJETOS GIT CURRICULO\\Api games\\DownloadApi\\Download.Domain",
+  "Download.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\PROJETOS GIT CURRICULO\\Api games\\DownloadApi\\Download.Infrastructure",
+  "DownloadApi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\PROJETOS GIT CURRICULO\\Api games\\DownloadApi\\DownloadApi"
+}

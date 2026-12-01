@@ -206,6 +206,5 @@ E:\PROJETOS GIT CURRICULO\Api games\DownloadApi\DownloadApi\bin\Debug\net11.0\Mi
 E:\PROJETOS GIT CURRICULO\Api games\DownloadApi\DownloadApi\bin\Debug\net11.0\Microsoft.Data.SqlClient.Internal.Logging.dll
 E:\PROJETOS GIT CURRICULO\Api games\DownloadApi\DownloadApi\bin\Debug\net11.0\Microsoft.NET.StringTools.dll
 E:\PROJETOS GIT CURRICULO\Api games\DownloadApi\DownloadApi\bin\Debug\net11.0\System.IO.Hashing.dll
-E:\PROJETOS GIT CURRICULO\Api games\DownloadApi\DownloadApi\obj\Debug\net11.0\staticwebassets.upToDateCheck.txt
 E:\PROJETOS GIT CURRICULO\Api games\DownloadApi\DownloadApi\obj\Debug\net11.0\DownloadApi.sourcelink.json
 E:\PROJETOS GIT CURRICULO\Api games\DownloadApi\DownloadApi\obj\Debug\net11.0\compressed\rdnaon6ku0-{0}-r67y6z9ezv-r67y6z9ezv.gz
